@@ -6,7 +6,7 @@
 	Exports: Find-ResistorNetwork, ConvertTo-Ohm.
 #>
 Write-Host -ForegroundColor Cyan "    ResistorNetwork Module"
-Write-Host "Selecting a configuration of 1–3 resistors (series / parallel / mixed) to achieve a specified equivalent resistance."
+Write-Host "Selecting a configuration of 1-3 resistors (series / parallel / mixed) to achieve a specified equivalent resistance."
 Write-Host -NoNewline "Exports: "
 Write-Host -NoNewline -ForegroundColor Cyan "Find-ResistorNetwork"
 Write-Host -NoNewline ", "
