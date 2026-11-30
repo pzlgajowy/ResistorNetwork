@@ -220,7 +220,7 @@ function ConvertTo-Ohm {
     Custom resistor value list [ohm]. If provided, -Series is ignored.
 
 .PARAMETER Series
-    Series: E6, E12, E24, E48, E96, E192 (default E24).
+    Series: E6, E12, E24, E48, E96, E192 (default E48).
 
 .PARAMETER MinValue
     Lower bound of the values generated from the series [ohm] (default 10 ... 1M).
