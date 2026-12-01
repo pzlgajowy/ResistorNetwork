@@ -3,12 +3,14 @@
     ResistorNetwork Module
     Selecting a configuration of 1-3 resistors (series / parallel / mixed) 
 	to achieve a specified equivalent resistance. 
-	Exports: Find-ResistorNetwork, ConvertTo-Ohm.
+	Exports: Find-ResistorNetwork, Get-ParallelResistance, ConvertTo-Ohm.
 #>
 Write-Host -ForegroundColor Cyan "    ResistorNetwork Module"
 Write-Host "Selecting a configuration of 1-3 resistors (series / parallel / mixed) to achieve a specified equivalent resistance."
 Write-Host -NoNewline "Exports: "
 Write-Host -NoNewline -ForegroundColor Cyan "Find-ResistorNetwork"
+Write-Host -NoNewline ", "
+Write-Host -NoNewline -ForegroundColor Cyan "Get-ParallelResistance"
 Write-Host -NoNewline ", "
 Write-Host -NoNewline -ForegroundColor Cyan "ConvertTo-Ohm"
 Write-Host "."
@@ -321,4 +323,61 @@ function Find-ResistorNetwork {
 
 }
 
-Export-ModuleMember -Function Find-ResistorNetwork, ConvertTo-Ohm
+<#
+.SYNOPSIS
+    Calculates the equivalent resistance of any number of resistors connected in parallel.
+
+.DESCRIPTION
+    Accepts values as numbers or in the notations supported by ConvertTo-Ohm
+    (4.7k, 4k7, 2M2, 330R, 47M, 100 ...). Values can be given as separate
+    arguments, as an array, or through the pipeline.
+    Calculation: Req = 1 / (1/R1 + 1/R2 + ... + 1/Rn).
+    If any resistor is 0 ohm (short circuit), the result is 0.
+    Returns the equivalent resistance in ohms ([double]).
+
+.PARAMETER Value
+    Resistor values (number or text such as 1k5, 47M).
+
+.EXAMPLE
+    Get-ParallelResistance 1k 1k          # 500
+
+.EXAMPLE
+    Get-ParallelResistance 1k5 47M 330R 2M2
+
+.EXAMPLE
+    Get-ParallelResistance -Value 100, 220, 470
+
+.EXAMPLE
+    '1k', '2k2', '4k7' | Get-ParallelResistance
+#>
+function Get-ParallelResistance {
+    [CmdletBinding()]
+    [OutputType([double])]
+    param(
+        [Parameter(Mandatory = $true, Position = 0, ValueFromPipeline = $true, ValueFromRemainingArguments = $true)]
+        [Alias('Values')]
+        [string[]]$Value
+    )
+
+    begin {
+        $sumG  = 0.0     # sum of conductances [S]
+        $count = 0
+        $short = $false
+    }
+    process {
+        foreach ($item in $Value) {
+            $r = ConvertTo-Ohm $item
+            if ($r -lt 0) { throw "Resistance cannot be negative: '$item'." }
+            if ($r -eq 0) { $short = $true }
+            else          { $sumG += 1.0 / $r }
+            $count++
+        }
+    }
+    end {
+        if ($count -eq 0) { throw 'No resistor values were provided.' }
+        if ($short)       { return 0.0 }
+        return (1.0 / $sumG)
+    }
+}
+
+Export-ModuleMember -Function Find-ResistorNetwork, Get-ParallelResistance, ConvertTo-Ohm
