@@ -235,10 +235,10 @@ function ConvertTo-Ohm {
     Number of best results to display (default 20).
 
 .EXAMPLE
-    Find-ResistorNetwork.ps1 -Target 1234 -Tolerance 0.5 -Series E24
+    Find-ResistorNetwork -Target 1234 -Tolerance 0.5 -Series E24
 
 .EXAMPLE
-    Find-ResistorNetwork.ps1 -Series E48 -Tolerance 0.1 -MaxResistors 2 -MinValue 18 -MaxValue 10k -Target 12
+    Find-ResistorNetwork -Series E48 -Tolerance 0.1 -MaxResistors 2 -MinValue 18 -MaxValue 10k -Target 12
 
 .EXAMPLE
     PS >$Custom_Values = -split '1k1 2k3 3k4 4k8 5k7 6k9 8k3 11k'
